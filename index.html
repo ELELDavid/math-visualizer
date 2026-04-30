@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#00d4ff">
+    <link rel="manifest" href="manifest.json">
+    <title>高等数学可视化教学</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>高等数学可视化教学</h1>
+            <p>备考高数利器 - 直观理解数学概念</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="derivative">导数</button>
+            <button class="tab" data-tab="integral">定积分</button>
+            <button class="tab" data-tab="limit">极限</button>
+            <button class="tab" data-tab="series">级数</button>
+            <button class="tab" data-tab="diffEq">微分方程</button>
+        </div>
+        
+        <div class="tab-content" id="derivative-content">
+            <div class="main-content">
+                <div class="canvas-container">
+                    <canvas id="derivativeCanvas"></canvas>
+                    <div class="info-panel">
+                        <div class="info-item">
+                            <span class="label">当前点:</span>
+                            <span id="dCurrentPoint">x = 0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">函数值:</span>
+                            <span id="dFunctionValue">f(x) = 0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">导数值:</span>
+                            <span id="dDerivativeValue">f'(x) = 0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">切线方程:</span>
+                            <span id="dTangentEquation">y = 0x + 0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="section">
+                        <h3>函数选择</h3>
+                        <select id="dFunctionSelector">
+                            <option value="quadratic">二次函数: f(x) = ax²+bx+c</option>
+                            <option value="cubic">三次函数: f(x) = ax³+bx²+cx</option>
+                            <option value="sin">正弦函数: f(x) = a·sin(x+b)+c</option>
+                            <option value="cos">余弦函数: f(x) = a·cos(x+b)+c</option>
+                            <option value="exp">指数函数: f(x) = a·e^(bx)+c</option>
+                            <option value="log">对数函数: f(x) = a·ln(x+b+1)+c</option>
+                            <option value="power">幂函数: f(x) = a·x^b+c</option>
+                            <option value="tan">正切函数: f(x) = a·tan(x)+c</option>
+                        </select>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>参数调整</h3>
+                        <div class="slider-group">
+                            <label for="dASlider">系数 a:</label>
+                            <input type="range" id="dASlider" min="-5" max="5" step="0.1" value="1">
+                            <span id="dAValue">1.0</span>
+                        </div>
+                        <div class="slider-group">
+                            <label for="dBSlider">系数 b:</label>
+                            <input type="range" id="dBSlider" min="-5" max="5" step="0.1" value="0">
+                            <span id="dBValue">0.0</span>
+                        </div>
+                        <div class="slider-group">
+                            <label for="dCSlider">系数 c:</label>
+                            <input type="range" id="dCSlider" min="-10" max="10" step="0.1" value="0">
+                            <span id="dCValue">0.0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>动画控制</h3>
+                        <div class="button-group">
+                            <button id="dPlayBtn">播放</button>
+                            <button id="dPauseBtn">暂停</button>
+                            <button id="dResetBtn">重置</button>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>显示选项</h3>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="dShowTangent" checked> 显示切线</label>
+                            <label><input type="checkbox" id="dShowDerivative" checked> 显示导函数</label>
+                            <label><input type="checkbox" id="dShowPoint" checked> 显示切点</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="integral-content" style="display: none;">
+            <div class="main-content">
+                <div class="canvas-container">
+                    <canvas id="integralCanvas"></canvas>
+                    <div class="info-panel">
+                        <div class="info-item">
+                            <span class="label">积分区间:</span>
+                            <span id="iInterval">[0.00, 2.00]</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">积分近似值:</span>
+                            <span id="iValue">0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">精确值:</span>
+                            <span id="iExact">0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">误差:</span>
+                            <span id="iError">0.00%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="section">
+                        <h3>函数选择</h3>
+                        <select id="iFunctionSelector">
+                            <option value="quadratic">f(x) = x²</option>
+                            <option value="cubic">f(x) = x³</option>
+                            <option value="sin">f(x) = sin(x)</option>
+                            <option value="cos">f(x) = cos(x)</option>
+                            <option value="exp">f(x) = e^x</option>
+                            <option value="linear">f(x) = x</option>
+                        </select>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>积分区间</h3>
+                        <div class="slider-group">
+                            <label for="iLowerSlider">下限 a:</label>
+                            <input type="range" id="iLowerSlider" min="-5" max="5" step="0.1" value="0">
+                            <span id="iLowerValue">0.0</span>
+                        </div>
+                        <div class="slider-group">
+                            <label for="iUpperSlider">上限 b:</label>
+                            <input type="range" id="iUpperSlider" min="-5" max="5" step="0.1" value="2">
+                            <span id="iUpperValue">2.0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>数值方法</h3>
+                        <select id="iMethod">
+                            <option value="riemann">黎曼和</option>
+                            <option value="trapezoidal">梯形法</option>
+                            <option value="simpson">辛普森法</option>
+                        </select>
+                        <div class="slider-group">
+                            <label for="iNSlider">分割数 n:</label>
+                            <input type="range" id="iNSlider" min="10" max="200" step="10" value="50">
+                            <span id="iNValue">50</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>显示选项</h3>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="iShowCurve" checked> 显示曲线</label>
+                            <label><input type="checkbox" id="iShowArea" checked> 显示面积</label>
+                            <label><input type="checkbox" id="iShowRects" checked> 显示分割</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="limit-content" style="display: none;">
+            <div class="main-content">
+                <div class="canvas-container">
+                    <canvas id="limitCanvas"></canvas>
+                    <div class="info-panel">
+                        <div class="info-item">
+                            <span class="label">趋近值:</span>
+                            <span id="lXValue">x → 0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">函数极限:</span>
+                            <span id="lLimit">L = 0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">左极限:</span>
+                            <span id="lLeftLimit">L⁻ = 0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">右极限:</span>
+                            <span id="lRightLimit">L⁺ = 0.00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="section">
+                        <h3>极限类型</h3>
+                        <select id="lType">
+                            <option value="sinx_over_x">sin(x)/x (x→0)</option>
+                            <option value="1_over_x">1/x (x→0)</option>
+                            <option value="exp_minus_1"> (e^x-1)/x (x→0)</option>
+                            <option value="ln_x">ln(x) (x→0+)</option>
+                            <option value="tanx_over_x">tan(x)/x (x→0)</option>
+                            <option value="sqrt_diff"> (√(x+1)-1)/x (x→0)</option>
+                            <option value="sinx_sinx">sin(sin(x))/x (x→0)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>趋近控制</h3>
+                        <div class="slider-group">
+                            <label for="lXSlider">x 值:</label>
+                            <input type="range" id="lXSlider" min="-2" max="2" step="0.01" value="1">
+                            <span id="lCurrentX">1.00</span>
+                        </div>
+                        <div class="button-group">
+                            <button id="lAnimateBtn">动画趋近</button>
+                            <button id="lResetBtn">重置</button>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>显示选项</h3>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="lShowLimit" checked> 显示极限线</label>
+                            <label><input type="checkbox" id="lShowPoint" checked> 显示当前点</label>
+                            <label><input type="checkbox" id="lShowZoom" checked> 放大区域</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="series-content" style="display: none;">
+            <div class="main-content">
+                <div class="canvas-container">
+                    <canvas id="seriesCanvas"></canvas>
+                    <div class="info-panel">
+                        <div class="info-item">
+                            <span class="label">项数 n:</span>
+                            <span id="sNValue">n = 10</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">部分和:</span>
+                            <span id="sSum">Sₙ = 0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">收敛值:</span>
+                            <span id="sLimit">S = 0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">余项:</span>
+                            <span id="sError">Rₙ = 0.00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="section">
+                        <h3>级数类型</h3>
+                        <select id="sType">
+                            <option value="geometric">几何级数 Σ(1/2ⁿ)</option>
+                            <option value="harmonic">调和级数 Σ(1/n)</option>
+                            <option value="p_series">p级数 Σ(1/n²)</option>
+                            <option value="alternating">交错级数 Σ((-1)ⁿ⁺¹/n)</option>
+                            <option value="exp">e的泰勒展开</option>
+                            <option value="sin">sin(x)泰勒展开</option>
+                            <option value="cos">cos(x)泰勒展开</option>
+                        </select>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>参数设置</h3>
+                        <div class="slider-group">
+                            <label for="sNSlider">项数 n:</label>
+                            <input type="range" id="sNSlider" min="1" max="50" step="1" value="10">
+                            <span id="sNDisplay">10</span>
+                        </div>
+                        <div class="slider-group" id="sXGroup">
+                            <label for="sXSlider">x 值 (泰勒展开):</label>
+                            <input type="range" id="sXSlider" min="-3" max="3" step="0.1" value="1">
+                            <span id="sXValue">1.0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>动画控制</h3>
+                        <div class="button-group">
+                            <button id="sPlayBtn">累加动画</button>
+                            <button id="sResetBtn">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="diffEq-content" style="display: none;">
+            <div class="main-content">
+                <div class="canvas-container">
+                    <canvas id="diffEqCanvas"></canvas>
+                    <div class="info-panel">
+                        <div class="info-item">
+                            <span class="label">方程:</span>
+                            <span id="deEquation">dy/dx = y</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">初始条件:</span>
+                            <span id="deIC">y(0) = 1</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">计算方法:</span>
+                            <span id="deMethod">欧拉法</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">步长:</span>
+                            <span id="deStep">h = 0.1</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="section">
+                        <h3>方程类型</h3>
+                        <select id="deType">
+                            <option value="dy_eq_y">dy/dx = y</option>
+                            <option value="dy_eq_xy">dy/dx = x·y</option>
+                            <option value="dy_eq_y2">dy/dx = y²</option>
+                            <option value="dy_eq_sin_y">dy/dx = sin(y)</option>
+                            <option value="dy_eq_x_minus_y">dy/dx = x - y</option>
+                            <option value="logistic">逻辑方程 dy/dx = y(1-y)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>初始条件</h3>
+                        <div class="slider-group">
+                            <label for="deY0Slider">y(0):</label>
+                            <input type="range" id="deY0Slider" min="-3" max="5" step="0.1" value="1">
+                            <span id="deY0Value">1.0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>数值方法</h3>
+                        <select id="deMethod">
+                            <option value="euler">欧拉法</option>
+                            <option value="improved_euler">改进欧拉法</option>
+                            <option value="runge_kutta">龙格-库塔法</option>
+                        </select>
+                        <div class="slider-group">
+                            <label for="deStepSlider">步长 h:</label>
+                            <input type="range" id="deStepSlider" min="0.01" max="0.5" step="0.01" value="0.1">
+                            <span id="deStepValue">0.1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>显示选项</h3>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="deShowExact" checked> 显示精确解</label>
+                            <label><input type="checkbox" id="deShowApprox" checked> 显示数值解</label>
+                            <label><input type="checkbox" id="deShowField" checked> 方向场</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-panel">
+            <h3 id="conceptTitle">导数概念</h3>
+            <p id="conceptDesc">导数表示函数在某一点的瞬时变化率，也就是曲线在该点的切线斜率。数学定义：f'(x) = lim(h→0) [f(x+h) - f(x)] / h</p>
+            <div id="conceptFormula"></div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
